@@ -1,6 +1,6 @@
 import { SKATER_CATS, GOALIE_CATS, rankSkaters, rankGoalies } from "./value.js";
-import { readExport, matcher } from "./fantrax.js";
-import { STORE, getJSON, loadFantrax } from "./data.js";
+import { matcher } from "./fantrax.js";
+import { getJSON, loadFantrax } from "./data.js";
 
 const $ = id => document.getElementById(id);
 const ROW_LIMIT = 300;
@@ -9,7 +9,6 @@ const state = {
   tab: "skaters",
   stats: null,
   rows: [],          // Fantrax rows
-  source: "",        // where those rows came from
   error: "",
   min: {},           // user's minimum games, per season and tab
   off: new Set(),    // unticked categories, "skaters:g"
@@ -25,35 +24,6 @@ const el = (tag, text, cls) => {
 };
 
 // ---- Fantrax data ----
-
-async function refreshFantrax() {
-  const { rows, source, uploaded, error } = await loadFantrax();
-  Object.assign(state, { rows, source, error });
-  $("clear").hidden = !uploaded;
-}
-
-async function onUpload(event) {
-  const files = [...event.target.files];
-  if (!files.length) return;
-  try {
-    const rows = (await Promise.all(files.map(f => f.text()))).flatMap(readExport);
-    const date = new Date().toLocaleDateString("en-CA");
-    state.rows = rows;
-    state.source = `your upload of ${date}`;
-    state.error = "";
-    $("clear").hidden = false;
-    try {
-      localStorage.setItem(STORE, JSON.stringify({ date, rows }));
-    } catch {
-      state.error = "Too large to remember in this browser; it will be gone after a reload.";
-    }
-  } catch (err) {
-    state.error = err.message;
-  }
-  event.target.value = "";
-  fillOwners();
-  render();
-}
 
 function fillOwners() {
   const owners = [...new Set(state.rows.map(r => r.owner).filter(Boolean))].sort();
@@ -236,9 +206,9 @@ function render() {
     : `${shown.length} players.`;
 
   const unmatched = all.filter(p => !p.matched);
-  let note = "No Fantrax file loaded, so cap hits, owners and value per dollar are blank. Files you upload stay in this browser.";
+  let note = "Cap hits, owners and value per dollar are blank.";
   if (state.rows.length) {
-    note = `Cap hits and owners from ${state.source}. ${all.length - unmatched.length} of ${all.length} ranked players matched.`;
+    note = `Cap hits and owners from the committed Fantrax export. ${all.length - unmatched.length} of ${all.length} ranked players matched.`;
     if (unmatched.length) {
       const names = unmatched.sort((a, b) => b.value - a.value).slice(0, 8).map(p => p.name);
       note += ` Unmatched include: ${names.join(", ")}.`;
@@ -260,7 +230,7 @@ async function start() {
   $("updated").textContent = `NHL stats updated ${new Date(meta.updated).toLocaleString()}`;
   const label = s => `${String(s).slice(0, 4)}-${String(s).slice(6)}`;
   $("season").replaceChildren(...meta.seasons.map(s => new Option(label(s), s)));
-  await refreshFantrax();
+  Object.assign(state, await loadFantrax());
   fillOwners();
 
   $("season").onchange = () => loadSeason($("season").value).catch(fail);
@@ -278,14 +248,6 @@ async function start() {
     state.min[minKey()] = Number($("min").value) || 1;
     render();
   };
-  $("files").onchange = onUpload;
-  $("clear").onclick = async () => {
-    try { localStorage.removeItem(STORE); } catch { /* storage blocked */ }
-    await refreshFantrax();
-    fillOwners();
-    render();
-  };
-
   await loadSeason(meta.seasons[0]);
 }
 

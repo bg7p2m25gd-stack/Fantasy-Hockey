@@ -19,16 +19,18 @@ committing anything, so your local copy never falls behind. If a pull fails, the
 GitHub turns off scheduled workflows in a public repo after 60 days with no commits. If the "updated"
 date on the page goes stale, re-enable the workflow on the Actions tab.
 
-## Cap hits and owners
+## Rosters and cap hits
 
-In Fantrax, export the full player list (all players, not only free agents) as CSV. One file with skaters
-and goalies together works, as do two separate files. `Status` is the franchise that has the player. The file needs `Player`, `Position` and `Salary` columns; `Team`, `Status` and `Contract` are used
-when present. Then either:
+These come from one committed file, `site/data/fantrax/players.csv`. To update it:
 
-- use the upload button on the page (it stays in your browser), or
-- save it as `site/data/fantrax/skaters.csv` (and `goalies.csv` if separate) and commit (**public**).
+1. In Fantrax, export the full player list (all players, not only free agents) as CSV.
+2. Replace `site/data/fantrax/players.csv` with it, keeping that name.
+3. Commit and push. The site republishes itself.
 
-CSV files in the repo's top folder are ignored by Git, so an export left there is not committed.
+The file needs `Player`, `Position` and `Salary` columns; `Team`, `Status` (the franchise that has the
+player) and `Contract` are used when present. It is **public** once committed.
+
+CSV files in the repo's top folder are ignored by Git.
 
 ## Run it on your computer
 
@@ -59,3 +61,4 @@ GitHub Actions secret and be used only by the daily job, never by the page.
 | `site/matchup.js` | Lineup filling, weekly projection, win chances |
 | `site/planner.js` | The matchup planner page |
 | `site/data.js` | Loading shared by both pages |
+| `site/data/fantrax/players.csv` | Rosters and cap hits |

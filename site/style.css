@@ -21,9 +21,6 @@ button { cursor: pointer; }
 .tabs button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
 fieldset { border: 1px solid var(--line); border-radius: 6px; display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 12px; }
 legend { color: var(--muted); font-size: 12px; }
-.fantrax { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.fantrax p { flex-basis: 100%; }
-.file input { margin-left: 8px; max-width: 100%; }
 .scroll { overflow: auto; max-height: 70vh; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; white-space: nowrap; }
 th, td { padding: 4px 8px; text-align: right; border-bottom: 1px solid var(--line); }

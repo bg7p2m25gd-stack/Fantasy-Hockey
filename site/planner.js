@@ -194,7 +194,7 @@ async function start() {
   const [meta, schedule, fantrax] = await Promise.all(
     [getJSON("data/meta.json"), getJSON("data/schedule.json"), loadFantrax()]);
   if (!fantrax.rows.length) {
-    $("updated").textContent = `${fantrax.error} Load your Fantrax export on the Rankings page first.`;
+    $("updated").textContent = `${fantrax.error} The planner needs it to build rosters.`;
     return;
   }
   try { prefs = { ...prefs, ...JSON.parse(localStorage.getItem(PREFS)) }; } catch { /* storage blocked */ }
@@ -207,7 +207,7 @@ async function start() {
   allWeeks = weeks(games);
 
   $("updated").textContent =
-    `NHL stats updated ${new Date(meta.updated).toLocaleString()}. Rosters from ${fantrax.source}.`;
+    `NHL stats updated ${new Date(meta.updated).toLocaleString()}. Rosters from the committed Fantrax export.`;
 
   $("week").replaceChildren(...allWeeks.map((w, i) => new Option(`${i + 1}: ${w[0]} to ${w[6]}`, i)));
   const upcoming = allWeeks.findIndex(w => w[6] >= today());
