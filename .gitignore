@@ -1,0 +1,13 @@
+# Built by scripts/fetch_data.py (the GitHub Action rebuilds it on every publish)
+site/data/*.json
+
+# Never commit secrets
+.env
+*.key
+cookies*.txt
+
+.DS_Store
+__pycache__/
+
+# Fantrax exports dropped in the repo root stay private
+/*.csv

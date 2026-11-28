@@ -1,0 +1,61 @@
+# NFHL Front Office
+
+A static tool for a 24-team, weekly head-to-head categories fantasy hockey league.
+
+Built so far: the daily NHL data job, category rankings with value per dollar, and a weekly matchup planner.
+Planned: trade analyzer, waiver finder.
+
+## Publish it (one time)
+
+1. Commit and push these files to `main` with your Git app.
+2. On GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+3. **Actions → Update data and publish → Run workflow** (a push also starts it).
+
+If the first run fails at the Pages step, it ran before step 2. Run it again.
+
+The job then runs daily at 11:00 UTC. It builds the data during the run and publishes it without
+committing anything, so your local copy never falls behind. If a pull fails, the last good site stays up.
+
+GitHub turns off scheduled workflows in a public repo after 60 days with no commits. If the "updated"
+date on the page goes stale, re-enable the workflow on the Actions tab.
+
+## Cap hits and owners
+
+In Fantrax, export the full player list (all players, not only free agents) as CSV. One file with skaters
+and goalies together works, as do two separate files. `Status` is the franchise that has the player. The file needs `Player`, `Position` and `Salary` columns; `Team`, `Status` and `Contract` are used
+when present. Then either:
+
+- use the upload button on the page (it stays in your browser), or
+- save it as `site/data/fantrax/skaters.csv` (and `goalies.csv` if separate) and commit (**public**).
+
+CSV files in the repo's top folder are ignored by Git, so an export left there is not committed.
+
+## Run it on your computer
+
+```bash
+python3 scripts/fetch_data.py
+```
+
+```bash
+python3 -m http.server 8000 --directory site
+```
+
+Open http://localhost:8000.
+
+## Keys
+
+The repo is public. Never commit keys or cookies. When Natural Stat Trick is added, its key will go in a
+GitHub Actions secret and be used only by the daily job, never by the page.
+
+## Layout
+
+| Path | What it does |
+| --- | --- |
+| `scripts/fetch_data.py` | Pulls stats (this season and last) and the schedule into `site/data/` |
+| `.github/workflows/daily.yml` | Runs the pull and publishes `site/` |
+| `site/value.js` | Category scoring, replacement level |
+| `site/fantrax.js` | Reads Fantrax CSVs and matches names |
+| `site/app.js` | The rankings page |
+| `site/matchup.js` | Lineup filling, weekly projection, win chances |
+| `site/planner.js` | The matchup planner page |
+| `site/data.js` | Loading shared by both pages |

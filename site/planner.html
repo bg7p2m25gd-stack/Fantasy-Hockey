@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NFHL Matchup Planner</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>NFHL Front Office</h1>
+    <nav><a href="index.html">Rankings</a> <a href="planner.html" aria-current="page">Matchup planner</a></nav>
+    <p id="updated">Loading…</p>
+  </header>
+  <main>
+    <div class="bar">
+      <label>Week <select id="week"></select></label>
+      <label>My team <select id="mine"></select></label>
+      <label>Opponent <select id="theirs"></select></label>
+      <label>Games
+        <select id="span">
+          <option value="week">Whole week</option>
+          <option value="left">Today onward</option>
+        </select>
+      </label>
+    </div>
+
+    <p id="summary" class="score"></p>
+    <div id="warnings"></div>
+
+    <h2>Categories</h2>
+    <div class="scroll plain"><table id="cats"></table></div>
+
+    <h2>Lineup use by day</h2>
+    <div class="scroll plain"><table id="days"></table></div>
+
+    <h2>Rosters</h2>
+    <p>The export does not show Minors or IR, so set anyone who will not play to <b>Out</b>. Choices are
+      remembered in this browser.</p>
+    <div class="bar">
+      <label>Show roster <select id="roster-side"><option value="mine">My team</option><option value="theirs">Opponent</option></select></label>
+    </div>
+    <div class="scroll"><table id="roster"></table></div>
+
+    <details>
+      <summary>How the projection works</summary>
+      <p>Each player's per-game rate is this season's, steadied with up to 15 games' worth of last season.
+        Each day the best skaters with a game fill 4 C, 8 W and 6 D, and up to 2 goalies start. It assumes
+        you set lineups daily.</p>
+      <p><b>Auto</b> weights a player by the share of their NHL team's games
+        they have played (goalies: started). <b>Every game</b> assumes they play whenever their team
+        does. The tool has no injury or confirmed-starter news.</p>
+      <p>Win chances are estimates of week-to-week swing. Ties count as half. "Today onward" projects only
+        the remaining games and does not include the score so far.</p>
+    </details>
+  </main>
+  <script>
+    // Browsers block this page's scripts and data when it is opened as a file.
+    if (location.protocol === "file:") document.getElementById("updated").textContent =
+      "This preview cannot load data. Run the site through a local web server (see the README).";
+  </script>
+  <script type="module" src="planner.js"></script>
+</body>
+</html>

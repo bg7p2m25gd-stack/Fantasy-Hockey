@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NFHL Front Office</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>NFHL Front Office</h1>
+    <nav><a href="index.html" aria-current="page">Rankings</a> <a href="planner.html">Matchup planner</a></nav>
+    <p id="updated">Loading…</p>
+  </header>
+  <main>
+    <div class="bar">
+      <div class="tabs" role="group" aria-label="Player type">
+        <button id="tab-skaters" aria-pressed="true">Skaters</button>
+        <button id="tab-goalies" aria-pressed="false">Goalies</button>
+      </div>
+      <label>Season <select id="season"></select></label>
+      <label>Show
+        <select id="show">
+          <option value="rate">Per game</option>
+          <option value="total">Totals</option>
+        </select>
+      </label>
+      <label>Position
+        <select id="pos"><option value="">All</option><option>C</option><option>W</option><option>D</option></select>
+      </label>
+      <label>Owner <select id="owner"></select></label>
+      <label>Min <span id="min-label">GP</span> <input id="min" type="number" min="1" max="82"></label>
+      <label>Min cap $M <input id="mincap" type="number" min="0" step="0.5" value="0"></label>
+      <label>Search <input id="search" type="search" placeholder="Player or team"></label>
+    </div>
+
+    <fieldset id="cats"><legend>Categories that count (untick to punt)</legend></fieldset>
+
+    <section class="fantrax">
+      <label class="file">Load Fantrax player export (CSV)
+        <input id="files" type="file" accept=".csv" multiple>
+      </label>
+      <button id="clear" hidden>Forget uploaded files</button>
+      <p id="fantrax-note"></p>
+    </section>
+
+    <div class="scroll"><table id="table"><thead></thead><tbody></tbody></table></div>
+    <p id="count"></p>
+
+    <details>
+      <summary>How the numbers work</summary>
+      <p><b>Value</b> adds up one score per category. Each score compares the player's typical week with the
+        average league starter, scaled by how much that category swings from player to player and from week
+        to week. Hat tricks and shutouts count double. Rare categories are noisy week to week, so a single
+        hat trick does not swamp everything else.</p>
+      <p><b>VAR</b> (value above replacement) subtracts the last startable player at that position:
+        96th C, 192nd W, 144th D, 48th G.</p>
+      <p><b>VAR/$M</b> is VAR divided by cap hit. Entry-level deals will top it; raise the minimum cap hit
+        to compare veterans.</p>
+      <p>Everything is based on per-game rates, so it does not account for injuries or games missed.
+        Skater and goalie values are on separate scales. Don't compare one with the other.</p>
+      <p>Cell shading: blue is better than the average starter, red is worse.</p>
+    </details>
+  </main>
+  <script>
+    // Browsers block this page's scripts and data when it is opened as a file.
+    if (location.protocol === "file:") document.getElementById("updated").textContent =
+      "This preview cannot load data. Run the site through a local web server (see the README).";
+  </script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
