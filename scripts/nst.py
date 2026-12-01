@@ -152,7 +152,7 @@ def skater_on_ice(row):
 
 
 def goalie(row):
-    expected, allowed = number(row.get("xG Against")), number(row.get("GA"))
+    expected, allowed = number(row.get("xG Against")), number(row.get("Goals Against"))
     if expected is None or allowed is None:
         return {}
     return {"gsax": round(expected - allowed, 2)}
@@ -162,7 +162,7 @@ def goalie(row):
 PAGES = [
     ("skaters", "all", "std", ["Player", "TOI", "ixG", "iCF"], "skaters", skater_individual),
     ("on-ice 5v5", "5v5", "oi", ["Player", "xGF%", "PDO"], "skaters", skater_on_ice),
-    ("goalies", "all", "g", ["Player", "GA", "xG Against"], "goalies", goalie),
+    ("goalies", "all", "g", ["Player", "Goals Against", "xG Against"], "goalies", goalie),
 ]
 
 
