@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NFHL CBJ Cap</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>NFHL Front Office</h1>
+    <nav><a href="index.html">Rankings</a> <a href="cap.html" aria-current="page">CBJ cap</a></nav>
+    <p id="updated">Loading…</p>
+  </header>
+  <main>
+    <p id="summary" class="score"></p>
+    <p id="limit"></p>
+    <div id="warnings"></div>
+
+    <h2>By slot</h2>
+    <div class="scroll plain"><table id="slots"></table></div>
+
+    <h2>Roster</h2>
+    <div class="scroll"><table id="roster"></table></div>
+  </main>
+  <script>
+    // Browsers block this page's scripts and data when it is opened as a file.
+    if (location.protocol === "file:") document.getElementById("updated").textContent =
+      "This preview cannot load data. Run the site through a local web server (see the README).";
+  </script>
+  <script type="module" src="cap.js"></script>
+</body>
+</html>

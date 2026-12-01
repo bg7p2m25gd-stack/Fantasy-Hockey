@@ -2,7 +2,8 @@
 
 A static tool for a 24-team, weekly head-to-head categories fantasy hockey league.
 
-Built so far: the daily NHL data job, category rankings with value per dollar, and a weekly matchup planner.
+Built so far: the daily NHL data job, category rankings with value per dollar, and a CBJ cap view.
+A weekly matchup planner is also built but not linked from the site.
 Planned: trade analyzer, waiver finder.
 
 ## Publish it (one time)
@@ -21,7 +22,7 @@ date on the page goes stale, re-enable the workflow on the Actions tab.
 
 ## Rosters and cap hits
 
-These come from one committed file, `site/data/fantrax/players.csv`. To update it:
+The rankings page reads one committed file, `site/data/fantrax/players.csv`. To update it:
 
 1. In Fantrax, export the full player list (all players, not only free agents) as CSV.
 2. Replace `site/data/fantrax/players.csv` with it, keeping that name.
@@ -29,6 +30,10 @@ These come from one committed file, `site/data/fantrax/players.csv`. To update i
 
 The file needs `Player`, `Position` and `Salary` columns; `Team`, `Status` (the franchise that has the
 player) and `Contract` are used when present. It is **public** once committed.
+
+The CBJ cap page reads `site/data/fantrax/cbj-roster.csv`, the Fantrax team roster export (it shows
+each player's slot). Replace it the same way. After a trade that moves cap space, also change
+`TRADED_CAP` in `site/capdata.js`.
 
 CSV files in the repo's top folder are ignored by Git.
 
@@ -58,7 +63,9 @@ GitHub Actions secret and be used only by the daily job, never by the page.
 | `site/value.js` | Category scoring, replacement level |
 | `site/fantrax.js` | Reads Fantrax CSVs and matches names |
 | `site/app.js` | The rankings page |
+| `site/capdata.js`, `site/cap.js` | The CBJ cap page |
 | `site/matchup.js` | Lineup filling, weekly projection, win chances |
-| `site/planner.js` | The matchup planner page |
-| `site/data.js` | Loading shared by both pages |
+| `site/planner.js` | The matchup planner page (not linked) |
+| `site/data.js` | Loading shared by the pages |
 | `site/data/fantrax/players.csv` | Rosters and cap hits |
+| `site/data/fantrax/cbj-roster.csv` | CBJ slots and cap hits |
