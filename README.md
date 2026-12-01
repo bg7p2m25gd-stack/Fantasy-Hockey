@@ -51,14 +51,17 @@ Open http://localhost:8000.
 
 ## Keys
 
-The repo is public. Never commit keys or cookies. When Natural Stat Trick is added, its key will go in a
-GitHub Actions secret and be used only by the daily job, never by the page.
+The repo is public. Never commit keys or cookies. The Natural Stat Trick key lives in the GitHub Actions
+secret `NST_KEY` (**Settings → Secrets and variables → Actions**) and is used only by the daily job, never
+by the page. Each run makes up to six page requests. If Natural Stat Trick fails, the site still publishes
+without its columns, and the run page shows a warning. A run on your computer skips it.
 
 ## Layout
 
 | Path | What it does |
 | --- | --- |
 | `scripts/fetch_data.py` | Pulls stats (this season and last) and the schedule into `site/data/` |
+| `scripts/nst.py` | Adds Natural Stat Trick numbers when the key is set |
 | `.github/workflows/daily.yml` | Runs the pull and publishes `site/` |
 | `site/value.js` | Category scoring, replacement level |
 | `site/fantrax.js` | Reads Fantrax CSVs and matches names |

@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Pull NHL stats and schedule into site/data/. Standard library only, no keys."""
+"""Pull NHL stats and schedule into site/data/. Standard library only.
+
+The NHL needs no key. Natural Stat Trick (nst.py) is added when NST_KEY is set.
+"""
 import datetime as dt
 import json
 import pathlib
@@ -7,6 +10,8 @@ import sys
 import time
 import urllib.parse
 import urllib.request
+
+import nst
 
 STATS = "https://api.nhle.com/stats/rest/en"
 WEB = "https://api-web.nhle.com/v1"
@@ -137,11 +142,12 @@ def main():
     previous = int(f"{start_year - 1}{start_year}")
     OUT.mkdir(parents=True, exist_ok=True)
 
-    seasons = []
+    seasons, advanced = [], False
     for season in (current, previous):
         data = season_stats(season)
         print(f"{season}: {len(data['skaters'])} skaters, {len(data['goalies'])} goalies")
         if data["skaters"]:
+            advanced = nst.add(data) or advanced
             write(f"stats-{season}.json", data)
             seasons.append(season)
     if previous not in seasons:
@@ -157,6 +163,7 @@ def main():
     write("meta.json", {
         "updated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "seasons": seasons,
+        "nst": advanced,
     })
 
 

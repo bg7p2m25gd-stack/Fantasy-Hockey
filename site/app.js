@@ -5,6 +5,18 @@ import { getJSON, loadFantrax } from "./data.js";
 const $ = id => document.getElementById(id);
 const ROW_LIMIT = 300;
 
+// Natural Stat Trick columns. "count" ones follow the per game / totals choice.
+const ADVANCED = {
+  skaters: [
+    { key: "mins", label: "TOI", count: true, digits: 1 },
+    { key: "ixg", label: "ixG", count: true, digits: 2 },
+    { key: "icf", label: "iCF", count: true, digits: 2 },
+    { key: "xgf", label: "xGF% 5v5", digits: 1 },
+    { key: "pdo", label: "PDO 5v5", digits: 3 },
+  ],
+  goalies: [{ key: "gsax", label: "GSAx", count: true, digits: 2 }],
+};
+
 const state = {
   tab: "skaters",
   stats: null,
@@ -73,6 +85,15 @@ function syncControls() {
 
 // ---- Table ----
 
+// Only the columns this season actually has.
+const advancedCols = () => ADVANCED[state.tab].filter(c => state.stats[state.tab].some(p => p[c.key] != null));
+
+function advancedValue(p, c) {
+  const v = p[c.key] ?? null;
+  if (v === null || !c.count || $("show").value === "total") return v;
+  return p.gp ? v / p.gp : null;
+}
+
 function display(p, key) {
   const totals = $("show").value === "total";
   if (key === "gaa") return ((p.ga * 3600) / p.toi).toFixed(2);
@@ -87,6 +108,8 @@ function sortValue(p, key) {
   if (key === "pos") return p.eligible.join("");
   if (key === "gaa") return -(p.ga * 3600) / p.toi;   // lower is better
   if (key === "svp") return p.sv / p.sa;
+  const advanced = ADVANCED[state.tab].find(c => c.key === key);
+  if (advanced) return advancedValue(p, advanced);
   if (cats().some(c => c.key === key)) {
     const games = state.tab === "skaters" ? p.gp : p.gs;
     return $("show").value === "total" ? p[key] : p[key] / games;
@@ -108,6 +131,7 @@ function columns() {
     { key: "value", label: "Value" },
     { key: "above", label: "VAR" },
     { key: "perDollar", label: "VAR/$M" },
+    ...advancedCols().map(c => ({ ...c, advanced: true })),
   ];
 }
 
@@ -147,6 +171,8 @@ function render() {
   const minCap = Number($("mincap").value) || 0;
   const q = $("search").value.trim().toLowerCase();
 
+  // Another season may not have the column being sorted on.
+  if (!columns().some(c => c.key === state.sort.key)) state.sort = { key: "value", dir: -1 };
   const { key, dir } = state.sort;
   const shown = all
     .filter(p => !pos || p.eligible.includes(pos))
@@ -187,6 +213,12 @@ function render() {
       let text;
       if (c.key === "rank") text = i + 1;
       else if (c.cat) text = display(p, c.key);
+      else if (c.advanced) {
+        const v = advancedValue(p, c);
+        // Totals of attempts and minutes read better without decimals.
+        const whole = c.count && $("show").value === "total" && c.key !== "ixg" && c.key !== "gsax";
+        text = v === null ? "–" : v.toFixed(whole ? 0 : c.digits);
+      }
       else if (c.key === "pos") text = p.eligible.join(",");
       else if (c.key === "owner") text = p.owner ?? "–";
       else if (c.key === "salary") text = p.salary?.toFixed(2) ?? "–";
@@ -214,6 +246,7 @@ function render() {
       note += ` Unmatched include: ${names.join(", ")}.`;
     }
   }
+  $("nst-note").hidden = !advancedCols().length;
   $("fantrax-note").textContent = state.error ? `${state.error} ${note}` : note;
 }
 
