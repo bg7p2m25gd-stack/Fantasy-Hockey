@@ -1,0 +1,28 @@
+{
+ "player": {
+  "scale": 4.2603,
+  "curve": 1.0,
+  "promise": 0.6273,
+  "youth": 0.3683,
+  "over30": -0.3462,
+  "salary": -0.0208,
+  "goalie": -0.0706,
+  "star": 0.7044
+ },
+ "rounds": [
+  100.0,
+  27.53,
+  19.4,
+  13.67,
+  9.63
+ ],
+ "slotEffect": 0.5,
+ "perYearLater": 0.97,
+ "perCapMillion": 9.53,
+ "packageExponent": 1.8,
+ "fit": {
+  "trades": 133,
+  "typicalGap": 0.366,
+  "typicalGapByCount": 0.5
+ }
+}

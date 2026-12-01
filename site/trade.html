@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NFHL Trades</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>NFHL Front Office</h1>
+    <nav><a href="index.html">Rankings</a> <a href="cap.html">CBJ cap</a> <a href="trade.html" aria-current="page">Trades</a> <a href="advice.html">Roster advice</a></nav>
+    <p id="updated">Loading…</p>
+  </header>
+  <main>
+    <h2>Build a trade for me</h2>
+    <div class="bar">
+      <label>I want to
+        <select id="mode">
+          <option value="get">Get a player</option>
+          <option value="shop">Shop one of mine</option>
+        </select>
+      </label>
+      <label>Trade partner <select id="partner"></select></label>
+      <label>Player <select id="target"></select></label>
+      <button id="find">Find offers</button>
+    </div>
+    <p id="offer-note"></p>
+    <div class="scroll plain"><table id="offers"></table></div>
+
+    <h2>Evaluate a trade</h2>
+    <p>Tick what moves. The trade partner is the team chosen above.</p>
+    <div class="sides">
+      <section>
+        <h3>You give</h3>
+        <div class="scroll short"><table id="give"></table></div>
+        <div class="bar"><label>Cap space $M <input id="give-cap" type="number" min="0" max="10" step="0.5" value="0"></label></div>
+      </section>
+      <section>
+        <h3 id="get-title">You get</h3>
+        <div class="scroll short"><table id="get"></table></div>
+        <div class="bar">
+          <label>Cap space $M <input id="get-cap" type="number" min="0" max="10" step="0.5" value="0"></label>
+          <label>Their pick
+            <select id="pick"></select>
+          </label>
+          <button id="add-pick">Add pick</button>
+        </div>
+      </section>
+    </div>
+    <p id="verdict" class="score"></p>
+    <div id="detail"></div>
+    <div class="scroll plain"><table id="cats"></table></div>
+
+    <details>
+      <summary>Where the values come from</summary>
+      <p id="fit-note"></p>
+      <p>A player's value rises with Fantrax score, category production, how widely they are rostered and
+        youth, and falls with age over 30 and, slightly, salary. Picks are set against a 2027 first = 100.
+        Several small pieces count for less than their sum, as they do in this league's trades.</p>
+      <p><b>Weekly points</b> is a separate measure: the expected category points your best lineup wins against
+        an average opponent, out of 18. Value says whether a price is fair. Weekly points says whether the trade
+        helps you win now. Neither knows about injuries, and future picks add nothing to this week.</p>
+      <p>Incoming salaries are assumed to count against your cap. Check pick ownership in Fantrax before offering.</p>
+    </details>
+  </main>
+  <script>
+    // Browsers block this page's scripts and data when it is opened as a file.
+    if (location.protocol === "file:") document.getElementById("updated").textContent =
+      "This preview cannot load data. Run the site through a local web server (see the README).";
+  </script>
+  <script type="module" src="trade.js"></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NFHL Roster Advice</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>NFHL Front Office</h1>
+    <nav><a href="index.html">Rankings</a> <a href="cap.html">CBJ cap</a> <a href="trade.html">Trades</a> <a href="advice.html" aria-current="page">Roster advice</a></nav>
+    <p id="updated">Loading…</p>
+  </header>
+  <main>
+    <h2>Where you stand</h2>
+    <p id="summary" class="score"></p>
+    <div class="scroll plain"><table id="cats"></table></div>
+
+    <h2>Players who would help</h2>
+    <div class="bar">
+      <label>Who
+        <select id="who">
+          <option value="">Everyone</option>
+          <option value="free">Unowned only</option>
+          <option value="owned">Trade targets only</option>
+        </select>
+      </label>
+      <label>Position
+        <select id="pos"><option value="">All</option><option>C</option><option>W</option><option>D</option><option>G</option></select>
+      </label>
+      <label>Order by
+        <select id="order">
+          <option value="gain">Biggest gain</option>
+          <option value="perPrice">Gain for the price</option>
+        </select>
+      </label>
+      <label><span>Fits my cap room</span> <input id="fits" type="checkbox"></label>
+    </div>
+    <div class="scroll"><table id="targets" class="wrap"></table></div>
+
+    <h2>Who to move off your roster</h2>
+    <div class="scroll"><table id="cuts" class="wrap"></table></div>
+
+    <details>
+      <summary>How these are worked out</summary>
+      <p><b>Weekly points</b> is the expected category points your best lineup (4 C, 8 W, 6 D, 2 G) wins against
+        the other 23 teams on average, out of 18. A player's gain is how much that number rises if you add them;
+        their worth to you is how much it falls without them.</p>
+      <p>Rates are this season's, steadied with up to 15 games of last season, scaled by the share of their
+        team's games they have played. There is no injury or line-up news, and prospects who have not played
+        add nothing this week. Their trade value still counts.</p>
+      <p>Releases are suggestions to check against the rulebook. The buyout figure is cap hit × seasons left
+        (at most 3, counting this one) × 0.25.</p>
+    </details>
+  </main>
+  <script>
+    // Browsers block this page's scripts and data when it is opened as a file.
+    if (location.protocol === "file:") document.getElementById("updated").textContent =
+      "This preview cannot load data. Run the site through a local web server (see the README).";
+  </script>
+  <script type="module" src="advice.js"></script>
+</body>
+</html>
