@@ -1,6 +1,6 @@
 // Judging and building trades, and roster advice. No page code here.
 import { playerValue, pickValue, capValue, packageValue, yearsLeft } from "./assets.js";
-import { lineup, movers } from "./team.js";
+import { lineup, movers, CATS } from "./team.js";
 
 export const asPlayer = p => ({ kind: "player", key: `p:${p.fid}`, player: p, label: p.name });
 export const asPick = pick => ({
@@ -140,7 +140,7 @@ export function targets(ctx, allPlayers) {
     const reasons = [`Helps most in ${describeMoves(up) || "several categories a little"}.`];
     if (down.length) reasons.push(`Costs ${describeMoves(down, 2)}.`);
     if (benched.length) reasons.push(`Takes the lineup spot of ${benched.join(", ")}.`);
-    if (p.share < 0.6) reasons.push(`Has played only ${Math.round(p.share * 100)}% of team games.`);
+    if (p.share < 0.6) reasons.push(`Has ${p.pos === "G" ? "started" : "played"} only ${Math.round(p.share * 100)}% of team games.`);
     if (p.salary > ctx.capRoom) reasons.push(`Cap hit is over your $${ctx.capRoom.toFixed(2)}M room, so salary has to go out.`);
     if (p.owner) {
       const spare = league.after(p.owner, [p]).points - league.evaluate(p.owner).points;
@@ -170,7 +170,9 @@ export function cuts(ctx) {
     const idle = loss < 0.05;
     const years = yearsLeft(p.contract);
     // Games missed make the weekly numbers unreliable, so never advise a move on them alone.
-    const missing = counts && p.share < 0.6;
+    // Goalies split starts when healthy, so only a very small share is a warning for them.
+    const goalie = p.pos === "G";
+    const missing = counts && p.share < (goalie ? 0.25 : 0.6);
     const cost = loss < 0.005 ? "nothing" : `only ${loss.toFixed(2)} category points a week`;
 
     let action = "Keep";
@@ -182,7 +184,7 @@ export function cuts(ctx) {
       } else why.push(`Costs no cap in ${slot}. Trade value ${worth.toFixed(0)}.`);
     } else if (missing) {
       action = "Check health first";
-      why.push(p.share ? `Has played only ${Math.round(p.share * 100)}% of team games, so the weekly numbers understate this player.`
+      why.push(p.share ? `Has ${goalie ? "started" : "played"} only ${Math.round(p.share * 100)}% of team games, so the weekly numbers may understate this player.`
         : "Has not played this season.");
       why.push(`Trade value ${worth.toFixed(0)}, cap hit $${p.salary.toFixed(2)}M.`);
     } else if (idle && p.salary >= 2.5) {
@@ -204,5 +206,42 @@ export function cuts(ctx) {
       why.push(`A buyout instead would cost about $${(p.salary * Math.min(3, years) * 0.25).toFixed(2)}M in total.`);
     }
     return { ...c, action, why };
+  });
+}
+
+// How well each team fits as a trade partner: where I am strong and they are weak, and the reverse.
+export function partners(ctx) {
+  const { league, me } = ctx;
+  const mine = league.evaluate(me);
+  const myRoster = league.rosters[me];
+
+  return Object.keys(league.rosters).filter(code => code !== me).map(code => {
+    const theirs = league.evaluate(code);
+    // "Strong" means more likely than not to win the category against an average team.
+    const match = (a, b) => CATS
+      .map(c => ({ label: c.label, key: c.key,
+        fit: c.weight * Math.max(0, a.byCat[c.key] - 0.5) * Math.max(0, 0.5 - b.byCat[c.key]) }))
+      .filter(m => m.fit > 0.002)
+      .sort((x, y) => y.fit - x.fit);
+    const iHelp = match(mine, theirs), theyHelp = match(theirs, mine);
+    const total = list => 100 * list.reduce((s, m) => s + m.fit, 0);
+
+    // Players who add more to the new team than the old one loses.
+    const movable = (from, to, fromBase, toBase) => league.rosters[from].filter(p => p.wk)
+      .map(p => {
+        const gain = league.after(to, [], [p]).points - toBase.points;
+        const loss = fromBase.points - league.after(from, [p]).points;
+        return { player: p, gain, loss, worth: assetValue(asPlayer(p), ctx.model) };
+      })
+      .filter(x => x.gain >= 0.1)
+      .sort((x, y) => (y.gain - y.loss) - (x.gain - x.loss))
+      .slice(0, 3);
+
+    return {
+      code, iHelp, theyHelp,
+      offer: total(iHelp), need: total(theyHelp),
+      send: myRoster.length ? movable(me, code, mine, theirs) : [],
+      ask: movable(code, me, theirs, mine),
+    };
   });
 }

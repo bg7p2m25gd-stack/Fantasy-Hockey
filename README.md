@@ -39,7 +39,7 @@ CSV files in the repo's top folder are ignored by Git.
 
 ## Trade values, trade tool and roster advice
 
-**Trades** judges and suggests trades. **Roster advice** lists players who would help and players to move.
+**Trades** ranks trade partners by category fit, and judges and suggests trades. **Roster advice** lists players who would help and players to move.
 
 Values come from `site/data/fantrax/asset-model.json`: weights fitted to the league's own trades. Only the
 weights are published, not the trade history. To refit (on a Mac, with numpy), put the newest

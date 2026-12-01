@@ -47,3 +47,4 @@ h3 { font-size: 14px; margin: 0 0 6px; }
 .wrap td { white-space: normal; vertical-align: top; }
 .wrap td:nth-child(1) { white-space: nowrap; }
 #targets td:nth-child(4), #cuts td:nth-child(3) { min-width: 260px; }
+#partners td:nth-child(n+2):nth-child(-n+5) { min-width: 180px; }

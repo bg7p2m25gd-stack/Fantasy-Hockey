@@ -1,11 +1,12 @@
 import { loadContext, el, row, signed } from "./context.js";
-import { asPlayer, asPick, asCap, assetValue, judge, offersFor, returnsFor, describeMoves } from "./deals.js";
+import { asPlayer, asPick, asCap, assetValue, judge, offersFor, returnsFor, describeMoves, partners } from "./deals.js";
 import { CATS, movers } from "./team.js";
 
 const $ = id => document.getElementById(id);
 let ctx;
 const chosen = { give: new Set(), get: new Set() };   // asset keys
 let theirPicks = [];
+let fits = [];
 
 const value = a => assetValue(a, ctx.model);
 const partnerAssets = () => [...ctx.league.rosters[$("partner").value].map(asPlayer), ...theirPicks.map(asPick)];
@@ -109,6 +110,32 @@ function changePartner() {
   drawResult();
 }
 
+const ORDERS = {
+  // Both sides need a reason to deal, so a one-sided fit ranks low.
+  both: f => Math.sqrt(f.offer * f.need) + (f.offer + f.need) / 10,
+  offer: f => f.offer,
+  need: f => f.need,
+};
+
+function drawPartners() {
+  const score = ORDERS[$("partner-order").value] ?? ORDERS.both;
+  const cats = (list, theirs) => list.slice(0, 3).map(m =>
+    `${m.label} (you ${ctx.league.rank(ctx.me, m.key)}, ${theirs} ${ctx.league.rank(theirs, m.key)})`).join(", ") || "Nothing much";
+  const names = list => list.map(x => `${x.player.name} (${x.worth.toFixed(0)})`).join(", ") || "No clear fit";
+  $("partners").replaceChildren(
+    row(["Team", "You are strong, they are weak", "They are strong, you are weak", "Could send (value)", "Could ask for (value)", ""], "th", 5),
+    ...[...fits].sort((a, b) => score(b) - score(a)).map(f => {
+      const button = el("button", "Pick");
+      button.onclick = () => {
+        $("partner").value = f.code;
+        $("mode").value = "get";
+        changePartner();
+        $("mode").scrollIntoView({ block: "start" });
+      };
+      return row([f.code, cats(f.iHelp, f.code), cats(f.theyHelp, f.code), names(f.send), names(f.ask), button], "td", 5);
+    }));
+}
+
 async function start() {
   ctx = await loadContext();
   const teams = Object.keys(ctx.league.rosters).filter(c => c !== ctx.me).sort();
@@ -120,6 +147,9 @@ async function start() {
     `(counting assets alone: ${Math.round(fit.typicalGapByCount * 100)}%). Treat a value as a rough guide, not a price.`;
   $("updated").textContent = `NHL stats updated ${new Date(ctx.meta.updated).toLocaleString()}. Your cap room: $${ctx.capRoom.toFixed(2)}M.`;
 
+  fits = partners(ctx);
+  $("partner-order").onchange = drawPartners;
+  drawPartners();
   $("mode").onchange = fillTargets;
   $("partner").onchange = changePartner;
   $("find").onclick = find;
